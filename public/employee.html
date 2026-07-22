@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sowaka — My Feedback</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">sowaka</span>
+      <span class="sub" id="companyName">—</span>
+    </div>
+    <div class="who">
+      <b id="userName">—</b> · <span id="userTitle"></span>
+      <a class="logout" href="#" onclick="logout()">Sign out</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="mine" onclick="showTab('mine')">My Feedback</button>
+      <button class="tab-btn" data-tab="team" id="teamTabBtn" style="display:none" onclick="showTab('team')">My Team</button>
+    </div>
+
+    <div id="tab-mine">
+      <div class="card" id="trendCard">
+        <h2>Scores over time</h2>
+        <div class="desc">How you've been rated on each parameter, month over month.</div>
+        <div id="trendBody"></div>
+      </div>
+
+      <div class="card">
+        <h2>Feedback received</h2>
+        <div class="desc">Latest first, from your current manager.</div>
+        <div id="historyBody"></div>
+      </div>
+    </div>
+
+    <div id="tab-team" style="display:none">
+      <div class="card">
+        <h2>Give feedback to your team</h2>
+        <div class="desc" id="teamDesc">Pick a month, then submit all 5 parameters for each report.</div>
+        <div class="month-select-row">
+          <label style="margin:0">Cycle</label>
+          <select id="teamMonth" onchange="loadTeam()"></select>
+        </div>
+        <div id="teamBody"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+let session, parameters = [];
+
+async function init() {
+  session = requireSession('employee');
+  if (!session) return;
+  document.getElementById('companyName').textContent = session.company.name;
+  document.getElementById('userName').textContent = session.user.name;
+  document.getElementById('userTitle').textContent = session.user.title;
+
+  const paramData = await api('/api/parameters');
+  parameters = paramData;
+
+  await loadMine();
+
+  if (session.isManager) {
+    document.getElementById('teamTabBtn').style.display = 'inline-block';
+    document.getElementById('teamDesc').textContent =
+      `You have ${session.directReportCount} direct report${session.directReportCount === 1 ? '' : 's'}.`;
+    setupMonthPicker();
+    await loadTeam();
+  }
+}
+
+function logout() { clearSession(); location.href = '/index.html'; }
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('tab-mine').style.display = tab === 'mine' ? 'block' : 'none';
+  document.getElementById('tab-team').style.display = tab === 'team' ? 'block' : 'none';
+}
+
+// ---------- MY FEEDBACK ----------
+async function loadMine() {
+  const data = await api(`/api/users/${session.user.id}/feedback-history`);
+  renderTrend(data);
+  renderHistory(data);
+}
+
+function renderTrend(data) {
+  const el = document.getElementById('trendBody');
+  if (data.months.length === 0) {
+    el.innerHTML = '<div class="empty-state">No feedback recorded yet.</div>';
+    return;
+  }
+  el.innerHTML = parameters.map((p) => {
+    const scores = data.trendByParameter[p.id] || [];
+    const bars = scores.map((s) => {
+      if (s === null) return '<div class="spark-bar empty" style="height:4px" title="no data"></div>';
+      const h = 6 + (s / 5) * 22;
+      return `<div class="spark-bar" style="height:${h}px" title="${s}/5"></div>`;
+    }).join('');
+    const latest = [...scores].reverse().find((s) => s !== null);
+    return `
+      <div class="param-block">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="param-name">${p.name}</div>
+            <div class="param-desc">${p.description}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="sparkline">${bars}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">latest: ${latest ?? '—'}/5</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderHistory(data) {
+  const el = document.getElementById('historyBody');
+  const months = [...data.months].reverse();
+  if (months.length === 0) {
+    el.innerHTML = '<div class="empty-state">Nothing here yet — check back after your first monthly cycle.</div>';
+    return;
+  }
+  el.innerHTML = months.map((m) => {
+    const rows = data.byMonth[m].map((e) => `
+      <tr>
+        <td>${e.parameterName}</td>
+        <td>${dots(e.score)}</td>
+        <td>${escapeHtml(e.comment)}</td>
+      </tr>`).join('');
+    return `
+      <h3 style="margin-top:18px;font-size:14px;">${monthLabel(m)}</h3>
+      <table>
+        <thead><tr><th>Parameter</th><th>Score</th><th>Why</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }).join('');
+}
+
+function dots(score) {
+  let out = '<span class="score-dots">';
+  for (let i = 1; i <= 5; i++) out += `<span class="dot ${i <= score ? 'on' : ''}"></span>`;
+  return out + `</span>`;
+}
+function escapeHtml(s) {
+  return (s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- MY TEAM ----------
+function setupMonthPicker() {
+  const sel = document.getElementById('teamMonth');
+  const now = new Date();
+  const opts = [];
+  for (let i = 0; i < 4; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    opts.push(key);
+  }
+  sel.innerHTML = opts.map((k) => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+}
+
+async function loadTeam() {
+  const month = document.getElementById('teamMonth').value;
+  const reports = await api(`/api/users/${session.user.id}/reports`);
+  const body = document.getElementById('teamBody');
+
+  const statuses = await Promise.all(reports.map(async (r) => {
+    const given = await api(`/api/feedback/given?managerId=${session.user.id}&employeeId=${r.id}&month=${month}`);
+    return { report: r, given };
+  }));
+
+  body.innerHTML = statuses.map(({ report, given }) => {
+    const submitted = given.length === parameters.length;
+    return `
+      <div class="roster-item" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="name">${report.name}</div>
+            <div class="title">${report.title}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="status-tag ${submitted ? 'submitted' : 'pending'}">${submitted ? 'Submitted' : 'Pending'}</span>
+            <button class="ghost" onclick="toggleForm('${report.id}')">${submitted ? 'Edit' : 'Give feedback'}</button>
+          </div>
+        </div>
+        <div id="form-${report.id}" style="display:none; margin-top:14px;"></div>
+      </div>`;
+  }).join('') || '<div class="empty-state">No direct reports.</div>';
+
+  window.__teamState = { statuses, month };
+}
+
+function toggleForm(employeeId) {
+  const el = document.getElementById(`form-${employeeId}`);
+  const open = el.style.display !== 'none';
+  document.querySelectorAll('[id^="form-"]').forEach((d) => (d.style.display = 'none'));
+  if (open) return;
+  el.style.display = 'block';
+  el.innerHTML = buildForm(employeeId);
+}
+
+function buildForm(employeeId) {
+  const { statuses } = window.__teamState;
+  const entry = statuses.find((s) => s.report.id === employeeId);
+  const existing = {};
+  (entry.given || []).forEach((g) => (existing[g.parameterId] = g));
+
+  const blocks = parameters.map((p) => {
+    const prev = existing[p.id];
+    const scoreBtns = [1,2,3,4,5].map((n) => `
+      <button type="button" class="score-btn ${prev && prev.score === n ? 'selected' : ''}"
+        data-param="${p.id}" data-score="${n}" onclick="pickScore(this)">${n}</button>`).join('');
+    return `
+      <div class="param-block">
+        <div class="param-name">${p.name}</div>
+        <div class="param-desc">${p.description}</div>
+        <div class="score-picker">${scoreBtns}</div>
+        <textarea class="comment" data-param="${p.id}" placeholder="Why this score?">${prev ? escapeHtml(prev.comment) : ''}</textarea>
+      </div>`;
+  }).join('');
+
+  return `
+    ${blocks}
+    <div style="margin-top:10px; display:flex; gap:10px;">
+      <button class="primary" onclick="submitFeedback('${employeeId}')">Save feedback</button>
+      <span id="saveMsg-${employeeId}" style="font-size:12.5px; color:var(--muted); align-self:center;"></span>
+    </div>`;
+}
+
+function pickScore(btn) {
+  const param = btn.dataset.param;
+  document.querySelectorAll(`.score-btn[data-param="${param}"]`).forEach((b) => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+async function submitFeedback(employeeId) {
+  const { month } = window.__teamState;
+  const formEl = document.getElementById(`form-${employeeId}`);
+  const entries = parameters.map((p) => {
+    const selected = formEl.querySelector(`.score-btn.selected[data-param="${p.id}"]`);
+    const comment = formEl.querySelector(`textarea[data-param="${p.id}"]`).value.trim();
+    return selected ? { parameterId: p.id, score: Number(selected.dataset.score), comment } : null;
+  });
+  const msg = document.getElementById(`saveMsg-${employeeId}`);
+  if (entries.some((e) => !e)) {
+    msg.textContent = 'Please score all 5 parameters.';
+    msg.style.color = 'var(--red)';
+    return;
+  }
+  try {
+    await api('/api/feedback', 'POST', { employeeId, givenById: session.user.id, month, entries });
+    msg.textContent = 'Saved.';
+    msg.style.color = 'var(--moss)';
+    await loadTeam();
+  } catch (e) {
+    msg.textContent = e.message;
+    msg.style.color = 'var(--red)';
+  }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sowaka — Sign in</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="mark">sowaka</div>
+      <div class="tag">Monthly performance feedback</div>
+
+      <label for="email">Work email</label>
+      <input id="email" type="email" placeholder="priya@ashokatextiles.com" autofocus />
+      <div style="margin-top:16px">
+        <button class="primary" style="width:100%" onclick="doLogin()">Continue</button>
+      </div>
+      <div id="err" class="error-box"></div>
+
+      <div class="hint-box">
+        This pilot has two companies sharing one login page.<br/>
+        Try <code>priya@ashokatextiles.com</code> (manager who also reports upward),
+        <code>kavita@ashokatextiles.com</code> (HR), or
+        <code>arjun@brightpath.com</code> (founder, direct manager to 8).
+      </div>
+    </div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  if (!email) { err.textContent = 'Enter your work email.'; err.style.display = 'block'; return; }
+  try {
+    const data = await api('/api/login', 'POST', { email });
+    saveSession(data);
+    if (data.user.role === 'hr') {
+      location.href = '/hr.html';
+    } else {
+      location.href = '/employee.html';
+    }
+  } catch (e) {
+    err.textContent = e.message || 'Could not sign in.';
+    err.style.display = 'block';
+  }
+}
+document.getElementById('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

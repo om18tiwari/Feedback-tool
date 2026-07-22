@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sowaka — HR</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span class="mark">sowaka</span>
+      <span class="sub" id="companyName">—</span>
+    </div>
+    <div class="who">
+      <b id="userName">—</b> · HR
+      <a class="logout" href="#" onclick="logout()">Sign out</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <h2>Feedback completion</h2>
+      <div class="desc">Who still hasn't submitted feedback for their team this month.</div>
+
+      <div class="month-select-row">
+        <label style="margin:0">Cycle</label>
+        <select id="monthSelect" onchange="loadStatus()"></select>
+      </div>
+
+      <div class="summary-strip" id="summaryStrip"></div>
+    </div>
+
+    <div id="managerCards"></div>
+  </div>
+
+<script src="/app.js"></script>
+<script>
+let session;
+
+async function init() {
+  session = requireSession('hr');
+  if (!session) return;
+  document.getElementById('companyName').textContent = session.company.name;
+  document.getElementById('userName').textContent = session.user.name;
+
+  setupMonthPicker();
+  await loadStatus();
+}
+
+function logout() { clearSession(); location.href = '/index.html'; }
+
+function setupMonthPicker() {
+  const sel = document.getElementById('monthSelect');
+  const now = new Date();
+  const opts = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    opts.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
+  sel.innerHTML = opts.map((k) => `<option value="${k}">${monthLabel(k)}</option>`).join('');
+}
+
+async function loadStatus() {
+  const month = document.getElementById('monthSelect').value;
+  const data = await api(`/api/companies/${session.user.companyId}/cycle-status?month=${month}`);
+
+  let totalReports = 0, totalSubmitted = 0;
+  data.managers.forEach((m) => {
+    totalReports += m.totalReports;
+    totalSubmitted += (m.totalReports - m.pendingCount);
+  });
+
+  document.getElementById('summaryStrip').innerHTML = `
+    <div><div class="summary-num">${data.managers.length}</div><div class="summary-label">Managers</div></div>
+    <div><div class="summary-num">${totalReports}</div><div class="summary-label">Feedback owed</div></div>
+    <div><div class="summary-num" style="color:var(--red)">${totalReports - totalSubmitted}</div><div class="summary-label">Still pending</div></div>
+  `;
+
+  const cardsEl = document.getElementById('managerCards');
+  if (data.managers.length === 0) {
+    cardsEl.innerHTML = '<div class="card"><div class="empty-state">No one in this company manages a team.</div></div>';
+    return;
+  }
+
+  cardsEl.innerHTML = data.managers.map((m) => {
+    const rows = m.reports.map((r) => `
+      <div class="roster-item">
+        <div>
+          <div class="name">${r.employee.name}</div>
+          <div class="title">${r.employee.title}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:12px;color:var(--muted)">${r.parametersDone}/${r.parametersTotal} parameters</span>
+          <span class="status-tag ${r.submitted ? 'submitted' : 'pending'}">${r.submitted ? 'Submitted' : 'Pending'}</span>
+        </div>
+      </div>`).join('');
+
+    return `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <h2>${m.manager.name}</h2>
+          <span style="font-size:12.5px; color:${m.pendingCount > 0 ? 'var(--red)' : 'var(--moss)'}; font-weight:600;">
+            ${m.pendingCount === 0 ? 'All caught up' : `${m.pendingCount} of ${m.totalReports} pending`}
+          </span>
+        </div>
+        <div class="desc">${m.manager.title} · manages ${m.totalReports} ${m.totalReports === 1 ? 'person' : 'people'}</div>
+        ${rows}
+      </div>`;
+  }).join('');
+}
+
+init();
+</script>
+</body>
+</html>

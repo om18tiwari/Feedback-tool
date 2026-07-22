@@ -1,0 +1,82 @@
+{
+  "parameters": [
+    { "id": "p1", "name": "Ownership", "description": "Takes responsibility for outcomes, follows through without needing to be chased." },
+    { "id": "p2", "name": "Communication", "description": "Shares updates clearly and proactively, listens well, writes/speaks with clarity." },
+    { "id": "p3", "name": "Quality of Work", "description": "Output is accurate, well thought through, and meets the bar expected for the role." },
+    { "id": "p4", "name": "Collaboration", "description": "Works well with others, unblocks teammates, gives/receives feedback well." },
+    { "id": "p5", "name": "Problem Solving", "description": "Breaks down ambiguous problems, thinks of options, makes sound tradeoffs." }
+  ],
+
+  "companies": [
+    { "id": "c1", "name": "Ashoka Textiles" },
+    { "id": "c2", "name": "Bright Path Consulting" }
+  ],
+
+  "users": [
+    { "id": "u1", "companyId": "c1", "name": "Anil Mehra", "email": "anil@ashokatextiles.com", "title": "COO", "role": "manager", "managerId": null },
+    { "id": "u2", "companyId": "c1", "name": "Rohan Kapoor", "email": "rohan@ashokatextiles.com", "title": "Plant Head", "role": "manager", "managerId": "u1" },
+    { "id": "u3", "companyId": "c1", "name": "Priya Sharma", "email": "priya@ashokatextiles.com", "title": "Production Manager", "role": "manager", "managerId": "u2" },
+    { "id": "u4", "companyId": "c1", "name": "Deepak Verma", "email": "deepak@ashokatextiles.com", "title": "Line Supervisor", "role": "employee", "managerId": "u3" },
+    { "id": "u5", "companyId": "c1", "name": "Sunita Rao", "email": "sunita@ashokatextiles.com", "title": "QA Associate", "role": "employee", "managerId": "u3" },
+    { "id": "u6", "companyId": "c1", "name": "Manoj Yadav", "email": "manoj@ashokatextiles.com", "title": "Dispatch Coordinator", "role": "employee", "managerId": "u3" },
+    { "id": "u7", "companyId": "c1", "name": "Farah Khan", "email": "farah@ashokatextiles.com", "title": "Weaving Associate", "role": "employee", "managerId": "u3" },
+    { "id": "u8", "companyId": "c1", "name": "Ritika Bose", "email": "ritika@ashokatextiles.com", "title": "Inventory Associate", "role": "employee", "managerId": "u3" },
+    { "id": "u9", "companyId": "c1", "name": "Suresh Nair", "email": "suresh@ashokatextiles.com", "title": "Maintenance Associate", "role": "employee", "managerId": "u3" },
+    { "id": "u10", "companyId": "c1", "name": "Kavita Iyer", "email": "kavita@ashokatextiles.com", "title": "HR Lead", "role": "hr", "managerId": null },
+
+    { "id": "u11", "companyId": "c2", "name": "Arjun Malhotra", "email": "arjun@brightpath.com", "title": "Founder", "role": "manager", "managerId": null },
+    { "id": "u12", "companyId": "c2", "name": "Neha Gupta", "email": "neha@brightpath.com", "title": "Senior Consultant", "role": "employee", "managerId": "u11" },
+    { "id": "u13", "companyId": "c2", "name": "Vikram Singh", "email": "vikram@brightpath.com", "title": "Consultant", "role": "employee", "managerId": "u11" },
+    { "id": "u14", "companyId": "c2", "name": "Ayesha Khan", "email": "ayesha@brightpath.com", "title": "Consultant", "role": "employee", "managerId": "u11" },
+    { "id": "u15", "companyId": "c2", "name": "Rahul Bhatia", "email": "rahul@brightpath.com", "title": "Associate Consultant", "role": "employee", "managerId": "u11" },
+    { "id": "u16", "companyId": "c2", "name": "Simran Kaur", "email": "simran@brightpath.com", "title": "Associate Consultant", "role": "employee", "managerId": "u11" },
+    { "id": "u17", "companyId": "c2", "name": "Karan Mehta", "email": "karan@brightpath.com", "title": "Analyst", "role": "employee", "managerId": "u11" },
+    { "id": "u18", "companyId": "c2", "name": "Divya Nair", "email": "divya@brightpath.com", "title": "Analyst", "role": "employee", "managerId": "u11" },
+    { "id": "u19", "companyId": "c2", "name": "Aditya Rao", "email": "aditya@brightpath.com", "title": "Analyst", "role": "employee", "managerId": "u11" },
+    { "id": "u20", "companyId": "c2", "name": "Pooja Reddy", "email": "pooja@brightpath.com", "title": "HR Lead", "role": "hr", "managerId": null }
+  ],
+
+  "feedbackEntries": [
+    { "id": "f1", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-05", "parameterId": "p1", "score": 4, "comment": "Owns his line's output well, flags issues early." },
+    { "id": "f2", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-05", "parameterId": "p2", "score": 3, "comment": "Updates are often late in the day, needs to be more proactive." },
+    { "id": "f3", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-05", "parameterId": "p3", "score": 4, "comment": "Consistent quality, very few rework cases this month." },
+    { "id": "f4", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-05", "parameterId": "p4", "score": 4, "comment": "Good with the rest of the floor team." },
+    { "id": "f5", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-05", "parameterId": "p5", "score": 3, "comment": "Tends to escalate rather than try a fix first." },
+
+    { "id": "f6", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-06", "parameterId": "p1", "score": 4, "comment": "Same strong ownership as last month." },
+    { "id": "f7", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-06", "parameterId": "p2", "score": 4, "comment": "Big improvement, updates now come in on time." },
+    { "id": "f8", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-06", "parameterId": "p3", "score": 4, "comment": "Steady output quality." },
+    { "id": "f9", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-06", "parameterId": "p4", "score": 5, "comment": "Actively helped train a new hire this month." },
+    { "id": "f10", "companyId": "c1", "employeeId": "u4", "givenById": "u3", "month": "2026-06", "parameterId": "p5", "score": 4, "comment": "Tried resolving a jam issue himself before escalating - good sign." },
+
+    { "id": "f11", "companyId": "c1", "employeeId": "u5", "givenById": "u3", "month": "2026-06", "parameterId": "p1", "score": 5, "comment": "Extremely thorough with QA checks." },
+    { "id": "f12", "companyId": "c1", "employeeId": "u5", "givenById": "u3", "month": "2026-06", "parameterId": "p2", "score": 4, "comment": "Clear defect reports." },
+    { "id": "f13", "companyId": "c1", "employeeId": "u5", "givenById": "u3", "month": "2026-06", "parameterId": "p3", "score": 5, "comment": "Catches issues others miss." },
+    { "id": "f14", "companyId": "c1", "employeeId": "u5", "givenById": "u3", "month": "2026-06", "parameterId": "p4", "score": 4, "comment": "Coordinates well with the line supervisors." },
+    { "id": "f15", "companyId": "c1", "employeeId": "u5", "givenById": "u3", "month": "2026-06", "parameterId": "p5", "score": 4, "comment": "Good at root-causing recurring defects." },
+
+    { "id": "f16", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-05", "parameterId": "p1", "score": 5, "comment": "Runs the production floor independently, rarely needs escalation." },
+    { "id": "f17", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-05", "parameterId": "p2", "score": 4, "comment": "Weekly reports are clear and on time." },
+    { "id": "f18", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-05", "parameterId": "p3", "score": 4, "comment": "Consistent output across her team." },
+    { "id": "f19", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-05", "parameterId": "p4", "score": 5, "comment": "Team morale is visibly good, works well across departments." },
+    { "id": "f20", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-05", "parameterId": "p5", "score": 4, "comment": "Handled the fabric shortage issue well last month." },
+
+    { "id": "f21", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-06", "parameterId": "p1", "score": 5, "comment": "Same high bar as always." },
+    { "id": "f22", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-06", "parameterId": "p2", "score": 5, "comment": "Proactively flagged a maintenance risk before it became a problem." },
+    { "id": "f23", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-06", "parameterId": "p3", "score": 4, "comment": "Solid output quality across the team." },
+    { "id": "f24", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-06", "parameterId": "p4", "score": 5, "comment": "Great cross-team coordination during the audit." },
+    { "id": "f25", "companyId": "c1", "employeeId": "u3", "givenById": "u2", "month": "2026-06", "parameterId": "p5", "score": 5, "comment": "Owned the fabric shortage resolution end to end." },
+
+    { "id": "f26", "companyId": "c2", "employeeId": "u12", "givenById": "u11", "month": "2026-06", "parameterId": "p1", "score": 5, "comment": "Owns her client accounts fully, no hand-holding needed." },
+    { "id": "f27", "companyId": "c2", "employeeId": "u12", "givenById": "u11", "month": "2026-06", "parameterId": "p2", "score": 5, "comment": "Excellent client-facing communication." },
+    { "id": "f28", "companyId": "c2", "employeeId": "u12", "givenById": "u11", "month": "2026-06", "parameterId": "p3", "score": 4, "comment": "Deliverables are consistently strong." },
+    { "id": "f29", "companyId": "c2", "employeeId": "u12", "givenById": "u11", "month": "2026-06", "parameterId": "p4", "score": 4, "comment": "Mentors the newer analysts well." },
+    { "id": "f30", "companyId": "c2", "employeeId": "u12", "givenById": "u11", "month": "2026-06", "parameterId": "p5", "score": 5, "comment": "Handled a tricky client escalation on her own." },
+
+    { "id": "f31", "companyId": "c2", "employeeId": "u13", "givenById": "u11", "month": "2026-06", "parameterId": "p1", "score": 3, "comment": "Needs more nudging on deadlines." },
+    { "id": "f32", "companyId": "c2", "employeeId": "u13", "givenById": "u11", "month": "2026-06", "parameterId": "p2", "score": 3, "comment": "Status updates are inconsistent." },
+    { "id": "f33", "companyId": "c2", "employeeId": "u13", "givenById": "u11", "month": "2026-06", "parameterId": "p3", "score": 4, "comment": "Work quality itself is good once delivered." },
+    { "id": "f34", "companyId": "c2", "employeeId": "u13", "givenById": "u11", "month": "2026-06", "parameterId": "p4", "score": 4, "comment": "Collaborates well when asked." },
+    { "id": "f35", "companyId": "c2", "employeeId": "u13", "givenById": "u11", "month": "2026-06", "parameterId": "p5", "score": 3, "comment": "Tends to wait for direction rather than propose options." }
+  ]
+}
